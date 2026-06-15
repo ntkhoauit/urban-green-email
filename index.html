@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đang mở Gmail...</title>
+  <style>
+    body {
+      font-family: -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+      background: #f5f5f5;
+      text-align: center;
+      padding: 24px;
+    }
+    a { color: #1a73e8; font-weight: 600; }
+  </style>
+</head>
+<body>
+  <p>Đang mở Gmail...<br><br><a id="fallback" href="#">Bấm vào đây nếu không tự mở</a></p>
+  <script>
+    var TO = 'sales.support@kustohome.com.vn';
+    var CC = 'tram.nguyen@kusto.com.vn,bolat.duisenov@kusto.com.vn,tung.nguyenthanh9@cbre.com,ha.maithithanh@cbre.com,thuy.ngothithanh@cbre.com,nghi.nguyenthua@cbre.com';
+    var SUBJECT = '[URBAN GREEN] - YÊU CẦU GIẢI TRÌNH VỀ THAY ĐỔI HẠNG MỤC CẢNH QUAN VÀ CHẬM TRỄ TỔ CHỨC HỘI NGHỊ NHÀ CHUNG CƯ';
+    var BODY = 'Dear Quý CÔNG TY TNHH BẤT ĐỘNG SẢN LADONA\n\nĐồng gửi: CÔNG TY CỔ PHẦN KUSTO HOME\n\nBan Quản lý dự án Urban Green (BQL)\n\nTôi là Cư dân chung cư Urban Green.\n\nBằng văn bản này, tôi xin trân trọng gửi đến Quý Công ty và Ban Quản lý yêu cầu làm rõ một số vấn đề liên quan đến công tác vận hành, quản lý dự án thời gian gần đây, cụ thể như sau:\n\n1. Về việc thay đổi thiết kế hạng mục cảnh quan chung\n\nThời gian qua, tôi ghi nhận việc CĐT/BQL đã tiến hành thay đổi một số hạng mục cảnh quan thuộc phần diện tích chung của dự án. Gần nhất là việc dỡ bỏ mảng cỏ xanh và thay thế bằng sỏi đá tại khu vực 2 sảnh. Liên quan đến hạng mục này, tôi yêu cầu CĐT/BQL giải trình các nội dung sau:\n\n· Nguyên nhân và căn cứ thực hiện: Việc thay đổi thiết kế cảnh quan này dựa trên quyết định/căn cứ nào và nhằm mục đích gì?\n\n· Tính tuân thủ cam kết: Việc thay đổi vật liệu từ cỏ xanh sang sỏi đá có làm suy giảm tỷ lệ/diện tích mảng xanh so với hồ sơ thiết kế đã được phê duyệt và cam kết của CĐT đối với khách hàng theo Hợp đồng Mua bán hay không?\n\n· Nguồn kinh phí: Chi phí cho hoạt động tháo dỡ và thi công thay thế này được trích xuất từ nguồn ngân sách nào? (Đề nghị làm rõ có sử dụng phần kinh phí từ Quỹ bảo trì 2% hay không).\n\n2. Về việc chậm trễ tổ chức Hội nghị Nhà chung cư (HNNCC)\n\nCăn cứ theo quy định của Luật Nhà ở & quy định của pháp luật hiện hành khác, hiện tại dự án Urban Green đã được bàn giao đưa vào sử dụng hơn 1 năm và tỷ lệ căn hộ có cư dân dọn vào sinh sống thực tế đã vượt mức 50%. Tuy nhiên, đến nay CĐT vẫn chưa tiến hành tổ chức HNNCC lần đầu và bầu ra Ban Quản trị (BQT). Yêu cầu CĐT giải trình rõ lý do của sự chậm trễ này và cung cấp lộ trình cụ thể về việc tổ chức HNNCC.\n\n3. Thời hạn phản hồi và biện pháp xử lý\n\nTôi kính đề nghị CĐT và BQL xem xét và có văn bản phản hồi chính thức, rõ ràng về các nội dung nêu trên chậm nhất vào ngày 25/06/2026.\n\nQuá thời hạn trên, nếu không nhận được văn bản giải trình hoặc phương án giải quyết không thỏa đáng, chúng tôi sẽ tiến hành các biện pháp pháp lý cần thiết nhằm bảo vệ quyền và lợi ích hợp pháp của cư dân theo quy định Pháp luật.\n\nRất mong nhận được sự hợp tác, giải quyết triệt để từ CĐT và BQL để cư dân an tâm sinh sống, đồng thời duy trì uy tín của thương hiệu Công ty Ladona & Kusto Home tại Việt Nam.\n\nTôi xin chân thành cảm ơn';
+
+    function buildQuery(params) {
+      return Object.keys(params).map(function (k) {
+        return encodeURIComponent(k) + '=' + encodeURIComponent(params[k]);
+      }).join('&');
+    }
+
+    function getGmailUrl() {
+      return 'https://mail.google.com/mail/?' + buildQuery({
+        view: 'cm', fs: '1', to: TO, cc: CC, su: SUBJECT, body: BODY
+      });
+    }
+
+    var url = getGmailUrl();
+    document.getElementById('fallback').href = url;
+    window.location.replace(url);
+  </script>
+</body>
+</html>
