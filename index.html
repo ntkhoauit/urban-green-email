@@ -3,24 +3,79 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Đang mở Gmail...</title>
+  <title>Gửi email Urban Green</title>
   <style>
+    * { box-sizing: border-box; }
     body {
-      font-family: -apple-system, sans-serif;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 100vh;
-      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      max-width: 480px;
+      margin: 0 auto;
+      padding: 24px 16px;
       background: #f5f5f5;
+      color: #202124;
       text-align: center;
-      padding: 24px;
     }
-    a { color: #1a73e8; font-weight: 600; }
+    h1 { font-size: 1.2rem; margin-bottom: 8px; }
+    .sub { font-size: 0.85rem; color: #5f6368; margin-bottom: 20px; line-height: 1.5; }
+    .btn {
+      display: block;
+      width: 100%;
+      padding: 16px 20px;
+      margin-bottom: 12px;
+      border: none;
+      border-radius: 12px;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: center;
+      text-decoration: none;
+    }
+    .btn-gmail { background: #ea4335; color: #fff; }
+    .btn-gmail:active { background: #c5221f; }
+    .btn-copy { background: #fff; color: #1a73e8; border: 2px solid #1a73e8; }
+    .note {
+      font-size: 0.8rem;
+      color: #5f6368;
+      background: #fff;
+      border-radius: 8px;
+      padding: 12px;
+      margin-top: 16px;
+      line-height: 1.5;
+      text-align: left;
+    }
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #323232;
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+      opacity: 0;
+      transition: opacity 0.3s;
+      pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
   </style>
 </head>
 <body>
-  <p>Đang mở Gmail...<br><br><a id="fallback" href="#">Bấm vào đây nếu không tự mở</a></p>
+  <h1>Gửi yêu cầu giải trình Urban Green</h1>
+  <p class="sub" id="status">Đang mở app Gmail...</p>
+
+  <a class="btn btn-gmail" id="openGmail" href="#">Mở Gmail &amp; điền sẵn email</a>
+  <button class="btn btn-copy" id="copyBody" type="button">Sao chép nội dung (dự phòng)</button>
+
+  <div class="note">
+    <strong>Quan trọng nếu mở từ Zalo:</strong><br>
+    1. Bấm <strong>⋯</strong> góc trên → <strong>Mở bằng Chrome/Safari</strong><br>
+    2. Rồi bấm nút đỏ <strong>"Mở Gmail"</strong><br><br>
+    <strong>Không tự mở?</strong> Cài app Gmail trên điện thoại và đăng nhập tài khoản Gmail trước.
+  </div>
+
+  <div class="toast" id="toast">Đã sao chép!</div>
+
   <script>
     var TO = 'sales.support@kustohome.com.vn';
     var CC = 'tram.nguyen@kusto.com.vn,bolat.duisenov@kusto.com.vn,tung.nguyenthanh9@cbre.com,ha.maithithanh@cbre.com,thuy.ngothithanh@cbre.com,nghi.nguyenthua@cbre.com';
@@ -33,15 +88,87 @@
       }).join('&');
     }
 
-    function getGmailUrl() {
-      return 'https://mail.google.com/mail/?' + buildQuery({
-        view: 'cm', fs: '1', to: TO, cc: CC, su: SUBJECT, body: BODY
+    function isIOS() {
+      return /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+        (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+    }
+
+    function isAndroid() {
+      return /Android/i.test(navigator.userAgent);
+    }
+
+    function isMobile() {
+      return isIOS() || isAndroid();
+    }
+
+    function buildGmailAppUrl() {
+      return 'googlegmail://co?' + buildQuery({
+        to: TO, cc: CC, subject: SUBJECT, body: BODY
       });
     }
 
-    var url = getGmailUrl();
-    document.getElementById('fallback').href = url;
-    window.location.replace(url);
+    function buildAndroidIntentUrl() {
+      return 'intent://send/?' + buildQuery({
+        to: TO, cc: CC, subject: SUBJECT, body: BODY
+      }) + '#Intent;scheme=mailto;package=com.google.android.gm;end';
+    }
+
+    function buildGmailWebUrl() {
+      return 'https://mail.google.com/mail/u/0/?' + buildQuery({
+        view: 'cm', fs: '1', tf: '1', to: TO, cc: CC, su: SUBJECT, body: BODY
+      });
+    }
+
+    function openGmail() {
+      if (isIOS()) {
+        window.location.href = buildGmailAppUrl();
+      } else if (isAndroid()) {
+        window.location.href = buildAndroidIntentUrl();
+      } else {
+        window.location.href = buildGmailWebUrl();
+      }
+    }
+
+    function showToast(msg) {
+      var toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.add('show');
+      setTimeout(function () { toast.classList.remove('show'); }, 2000);
+    }
+
+    document.getElementById('openGmail').addEventListener('click', function (e) {
+      e.preventDefault();
+      openGmail();
+    });
+
+    document.getElementById('copyBody').addEventListener('click', function () {
+      var fullText = 'Subject: ' + SUBJECT + '\n\nTo: ' + TO + '\nCC: ' + CC + '\n\n' + BODY;
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(fullText).then(function () {
+          showToast('Đã sao chép toàn bộ nội dung!');
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = fullText;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast('Đã sao chép toàn bộ nội dung!');
+      }
+    });
+
+    // Mobile: thử mở app Gmail ngay (KHÔNG redirect sang mail.google.com web — dễ rơi vào workspace.google.com)
+    if (isMobile()) {
+      setTimeout(openGmail, 300);
+      setTimeout(function () {
+        document.getElementById('status').textContent =
+          'Nếu Gmail chưa mở, bấm nút đỏ bên dưới.';
+      }, 2000);
+    } else {
+      document.getElementById('status').textContent =
+        'Bấm nút đỏ để mở Gmail trên máy tính.';
+    }
   </script>
 </body>
 </html>
